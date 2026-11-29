@@ -23,6 +23,7 @@ Risc::Risc( MainBus& bus, Chip chip )
 // The address classes of a load or store, as the memory controller tells them apart.
 std::uint8_t Risc::addressClass( std::uint32_t address ) const
 {
+  address &= 0xffffffu; // 24 bits, as an access takes it
   if ( address - mRamBase < mRamSize || ( !mGpu && address - ROM_BASE < 0x1000 ) )
     return CLASS_LOCAL;
   if ( address >= mIoBase && address < mIoEnd )

@@ -1198,12 +1198,14 @@ Risc::Executed Risc::executeOp( Decoded const& in, std::uint32_t pc )
   case STOREB:
   case STOREW:
   case STORE:
-    mAccess = Access{ .op = OP, .address = vs, .data = vd, .reg = in.d, .pc = pc };
+    // the data address is 24 bits: the register's top byte is not taken (gpu_mem.v dataddr), so
+    // $FFF1B000 is the DSP's RAM, as on the console
+    mAccess = Access{ .op = OP, .address = vs & 0xffffffu, .data = vd, .reg = in.d, .pc = pc };
     break;
   case LOADP: // the GPU's (the DSP's SAT32S, MIRROR are done above); the local space moves a long word
   case STOREP:
     if ( GPU )
-      mAccess = Access{ .op = OP, .address = vs, .data = vd, .reg = in.d, .pc = pc };
+      mAccess = Access{ .op = OP, .address = vs & 0xffffffu, .data = vd, .reg = in.d, .pc = pc };
     break;
   case LOAD14N:
   case LOAD15N:
@@ -1216,7 +1218,7 @@ Risc::Executed Risc::executeOp( Decoded const& in, std::uint32_t pc )
     // The ALU adds the base and the offset in the cycle after issue, into resreg, the address then
     // (ins_exec.v dataddr = result): right after an IMACN it is the accumulated sum instead. A store
     // reads its data in that cycle.
-    mAccess = Access{ .op = OP, .address = mResult, .data = 0, .reg = in.d, .pc = pc };
+    mAccess = Access{ .op = OP, .address = mResult & 0xffffffu, .data = 0, .reg = in.d, .pc = pc };
     break;
   case JUMP:
     if ( condition( in.dst ) )
