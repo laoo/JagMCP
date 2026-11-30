@@ -78,6 +78,10 @@ every cycle. Where it is not, it is computed when an instruction issues
   The local space is 32 bits wide. A byte or word access to it moves the whole long word. The wave
   table ROM reads as sign-extended words.
 
+  The data address is 24 bits (`gpu_mem.v` `dataddr`). The register's top byte is not taken, so
+  $FFF1B000 is the DSP's local RAM. This holds for every load and store, local or not
+  (`dsp_address_top_byte`, `gpu_address_top_byte`).
+
 - **The flag registers and the divider:**
   - An instruction's flags are loaded at the end of the cycle after it issues.
   - A write to D_FLAGS takes effect at the end of the cycle in which it is served. It wins over the
